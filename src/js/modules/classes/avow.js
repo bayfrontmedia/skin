@@ -14,6 +14,34 @@ export default class Avow {
             errorTextClass: ""
         }, config);
 
+        this.#defineElements();
+
+    }
+
+    // Types
+
+    static #TYPE_REQUIRED = "required";
+    static #TYPE_EMAIL = "email";
+    static #TYPE_NUMBER = "number";
+    static #TYPE_INTEGER = "integer";
+    static #TYPE_MINLENGTH = "minlength";
+    static #TYPE_MAXLENGTH = "maxlength";
+    static #TYPE_MIN = "min";
+    static #TYPE_MAX = "max";
+    static #TYPE_PATTERN = "pattern";
+    static #TYPE_EQUALS = "equals";
+
+    #elements = {};
+
+    #isValid = true;
+
+    /**
+     * Define elements to be validated from the current contents of the form.
+     */
+    #defineElements() {
+
+        this.#elements = {};
+
         const types = [
             Avow.#TYPE_REQUIRED,
             Avow.#TYPE_EMAIL,
@@ -45,25 +73,9 @@ export default class Avow {
 
     }
 
-    // Types
-
-    static #TYPE_REQUIRED = "required";
-    static #TYPE_EMAIL = "email";
-    static #TYPE_NUMBER = "number";
-    static #TYPE_INTEGER = "integer";
-    static #TYPE_MINLENGTH = "minlength";
-    static #TYPE_MAXLENGTH = "maxlength";
-    static #TYPE_MIN = "min";
-    static #TYPE_MAX = "max";
-    static #TYPE_PATTERN = "pattern";
-    static #TYPE_EQUALS = "equals";
-
-    #elements = {};
-
-    #isValid = true;
-
     /**
      * Get elements object.
+     * Elements are updated each time the form is validated.
      *
      * @returns {Object}
      */
@@ -82,10 +94,13 @@ export default class Avow {
 
     /**
      * Validate form.
+     * This includes any fields added to, and excludes any fields removed from, the form since last validated.
      */
     validate() {
 
         this.reset();
+
+        this.#defineElements();
 
         Object.entries(this.#elements).forEach(([key, value]) => {
 
